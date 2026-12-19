@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Igreja de Sertaneja · Mural digital</title>
+<meta name="description" content="Mural digital da Igreja de Sertaneja: todos os links importantes em um só lugar.">
+<meta name="theme-color" content="#eef1f4">
+
+<!-- Fontes manuscritas (Google Fonts) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Kalam:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+/* =========================================================
+   CORES E ESTILO — mude aqui se quiser outro tom
+   ========================================================= */
+:root{
+  color-scheme: light;
+  --fundo:   #eef1f4;   /* cor de trás do vidro */
+  --tinta:   #1d3a8a;   /* cor da "caneta" (escritas) */
+  --tinta-2: #4a5a85;   /* tom mais suave da caneta */
+  --vidro:   rgba(255,255,255,.42);
+  --borda:   rgba(255,255,255,.75);
+  --raio:    34px;      /* arredondamento do vidro */
+}
+
+*{box-sizing:border-box;min-width:0;margin:0}
+html{height:100%;-webkit-text-size-adjust:100%}
+body{
+  min-height:100%;
+  background:var(--fundo);
+  color:var(--tinta);
+  font:17px/1.4 "Kalam","Comic Sans MS",cursive;
+  overflow-x:clip;
+  -webkit-tap-highlight-color:transparent;
+}
+
+/* Fundo: igrejinha desenhada e desfocada atrás do vidro */
+.luz{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.luz svg{width:100%;height:100%;filter:blur(7px) saturate(115%);transform:scale(1.08)}
+.luz::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(248,250,252,.25),rgba(248,250,252,.45))}
+
+/* ---------- Painel de vidro ---------- */
+main{
+  /* o vidro cobre a tela toda; o conteúdo fica centralizado até 1080px */
+  min-height:100vh;min-height:100dvh;
+  padding-top:max(clamp(30px,6vw,60px), env(safe-area-inset-top));
+  padding-bottom:max(clamp(30px,5vw,56px), env(safe-area-inset-bottom));
+  padding-inline:max(18px, env(safe-area-inset-left), calc((100% - 1080px) / 2));
+  background:
+    radial-gradient(120% 50% at 50% 0%, rgba(255,255,255,.28), transparent 60%),
+    linear-gradient(160deg, rgba(95,110,135,.34), rgba(60,72,95,.26) 50%, rgba(90,104,130,.32));
+  -webkit-backdrop-filter:blur(16px) saturate(170%);
+  backdrop-filter:blur(16px) saturate(170%);
+  box-shadow:
+    /* borda refrativa: anel de luz + aberração cromática mais forte */
+    inset 0 0 0 1px rgba(255,255,255,.55),
+    inset 0 0 0 3px rgba(255,255,255,.12),
+    inset 5px 0 8px -3px rgba(255,70,130,.45),
+    inset -5px 0 8px -3px rgba(40,150,255,.45),
+    inset 0 5px 8px -3px rgba(255,210,90,.4),
+    inset 0 -5px 8px -3px rgba(90,120,255,.38),
+    inset 0 0 22px 2px rgba(255,255,255,.45),
+    inset 0 0 70px rgba(255,255,255,.12);
+  position:relative;isolation:isolate;
+}
+/* Navegadores Chrome/Edge/Android: vidro líquido que refrata o fundo */
+.refrata main{
+  backdrop-filter:url(#vidro) blur(9px) saturate(170%);
+}
+/* Reflexo de luz no vidro */
+main::before{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;
+  background:
+    linear-gradient(115deg, transparent 28%, rgba(255,255,255,.4) 36%, transparent 44%),
+    linear-gradient(115deg, transparent 47%, rgba(255,255,255,.22) 50%, transparent 53%);
+}
+/* Borda fina iluminada */
+main::after,.vidro-fosco::after{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  padding:2px;
+  background:linear-gradient(140deg,#fff 0%,rgba(255,255,255,.4) 22%,rgba(255,255,255,.08) 50%,rgba(255,255,255,.45) 78%,#fff 100%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
+}
+/* Vidro fosco (translúcido) para detalhes: foto e subtítulo */
+.vidro-fosco{
+  position:relative;
+  background:rgba(255,255,255,.35);
+  -webkit-backdrop-filter:blur(24px) saturate(160%);
+  backdrop-filter:blur(24px) saturate(160%);
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.9),0 6px 18px -8px rgba(30,50,90,.3);
+}
+
+/* ---------- Cabeçalho ---------- */
+header{text-align:center;position:relative}
+.foto{
+  width:clamp(104px,26vw,132px);aspect-ratio:1;margin:0 auto 14px;
+  border-radius:50%;padding:6px;
+}
+.foto img,.foto span{
+  width:100%;height:100%;border-radius:50%;object-fit:cover;display:block;
+}
+.foto span{
+  display:none;place-items:center;background:#fff4b8;
+  font:700 44px/1 "Caveat",cursive;color:var(--tinta);
+}
+.foto.sem-foto img{display:none}
+.foto.sem-foto span{display:grid}
+
+h1{
+  font:700 clamp(40px,10vw,60px)/1.02 "Caveat","Segoe Print",cursive;
+  letter-spacing:.5px;
+  transform:rotate(-2deg);
+}
+.sub{
+  display:inline-block;margin-top:12px;
+  font-size:clamp(17px,4.2vw,20px);color:var(--tinta-2);
+  padding:4px 18px;border-radius:999px;
+}
+
+/* ---------- Mural de post-its ---------- */
+.mural{
+  list-style:none;padding:0;
+  margin-top:clamp(26px,5vw,44px);
+  display:grid;
+  grid-template-columns:repeat(2, minmax(0,1fr));
+  gap:clamp(16px,4vw,28px);
+}
+@media (min-width:640px){ .mural{grid-template-columns:repeat(3, minmax(0,1fr))} }
+@media (min-width:980px){ .mural{grid-template-columns:repeat(4, minmax(0,1fr))} }
+
+.nota{
+  --cor:#fff3a3; --giro:0deg;
+  display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px;
+  aspect-ratio:1;
+  padding:22px 14px 16px;
+  border-radius:20px;
+  text-decoration:none;color:var(--tinta);text-align:center;
+  background:
+    linear-gradient(170deg, rgba(255,255,255,.55), rgba(255,255,255,0) 40%),
+    var(--cor);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.8),
+    0 1px 1px rgba(0,0,0,.06),
+    0 10px 18px -8px rgba(60,50,10,.35);
+  transform:rotate(var(--giro));
+  transition:transform .18s ease, box-shadow .18s ease;
+  position:relative;
+  outline:none;
+}
+/* fita adesiva segurando o post-it no vidro */
+.nota::before{
+  content:"";position:absolute;top:-11px;left:50%;
+  width:46%;height:22px;transform:translateX(-50%) rotate(calc(var(--giro) * -2));
+  background:rgba(255,255,255,.55);
+  border:1px solid rgba(255,255,255,.8);
+  border-radius:4px;
+  box-shadow:0 1px 3px rgba(0,0,0,.06);
+}
+.nota:hover{transform:rotate(0) translateY(-4px) scale(1.03);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 18px 26px -10px rgba(60,50,10,.4)}
+.nota:active{transform:rotate(0) scale(.96)}
+.nota:focus-visible{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--tinta)}
+
+.nota b{
+  font:700 clamp(21px,5.4vw,27px)/1.1 "Caveat","Segoe Print",cursive;
+  overflow-wrap:break-word;
+}
+.nota small{font-size:14px;color:var(--tinta-2);line-height:1.25}
+.nota svg{width:22px;height:22px;opacity:.55;flex:none}
+
+@media (prefers-reduced-motion:reduce){ .nota{transition:none} }
+</style>
+</head>
+<body>
+
+<!-- Fundo: igreja ao amanhecer (fica desfocada atrás do vidro) -->
+<div class="luz" aria-hidden="true">
+  <svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMax slice">
+    <defs>
+      <linearGradient id="ceu" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#bcd9f2"/><stop offset=".55" stop-color="#e9eef6"/><stop offset="1" stop-color="#fdeccb"/>
+      </linearGradient>
+      <radialGradient id="sol" cx=".5" cy=".5" r=".5">
+        <stop offset="0" stop-color="#fff6d2"/><stop offset="1" stop-color="#fff6d2" stop-opacity="0"/>
+      </radialGradient>
+    </defs>
+    <rect width="1600" height="1000" fill="url(#ceu)"/>
+    <circle cx="1060" cy="520" r="420" fill="url(#sol)"/>
+    <path d="M0 700 C300 600 520 660 800 620 S1300 580 1600 660 V1000 H0Z" fill="#cfe0c8"/>
+    <path d="M0 790 C380 720 640 770 900 750 S1400 720 1600 770 V1000 H0Z" fill="#b6d1a8"/>
+    <!-- árvores -->
+    <ellipse cx="560" cy="760" rx="70" ry="95" fill="#8fb487"/><ellipse cx="480" cy="790" rx="55" ry="70" fill="#9fc095"/>
+    <ellipse cx="1050" cy="765" rx="75" ry="100" fill="#8fb487"/><ellipse cx="1135" cy="795" rx="50" ry="65" fill="#9fc095"/>
+    <!-- igreja -->
+    <rect x="770" y="300" width="80" height="340" fill="#fbf8f1"/>
+    <rect x="810" y="300" width="40" height="340" fill="#ece6da"/>
+    <path d="M760 305 L810 205 L860 305Z" fill="#c4705f"/><path d="M810 205 L860 305 H810Z" fill="#a85c4d"/>
+    <rect x="806" y="140" width="8" height="70" fill="#7e6a5a"/><rect x="788" y="160" width="44" height="8" fill="#7e6a5a"/>
+    <path d="M795 380 a15 15 0 0 1 30 0 v40 h-30Z" fill="#8fb6da"/>
+    <rect x="660" y="560" width="300" height="250" fill="#fbf8f1"/>
+    <rect x="810" y="560" width="150" height="250" fill="#ece6da"/>
+    <path d="M640 570 L810 470 L980 570Z" fill="#c4705f"/><path d="M810 470 L980 570 H810Z" fill="#a85c4d"/>
+    <path d="M780 810 v-80 a30 30 0 0 1 60 0 v80Z" fill="#7a5a48"/>
+    <path d="M690 680 a16 16 0 0 1 32 0 v50 h-32Z M898 680 a16 16 0 0 1 32 0 v50 h-32Z" fill="#8fb6da"/>
+    <path d="M0 860 C400 820 1200 830 1600 850 V1000 H0Z" fill="#a7c79a"/>
+  </svg>
+</div>
+
+<!-- Filtro do vidro líquido: refração + aberração cromática (Chrome/Edge/Android) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="vidro" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.004 0.007" numOctaves="2" seed="5"/>
+    <feGaussianBlur stdDeviation="3" result="mapa"/>
+    <feDisplacementMap in="SourceGraphic" in2="mapa" scale="46" xChannelSelector="R" yChannelSelector="G" result="d1"/>
+    <feColorMatrix in="d1" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="r"/>
+    <feDisplacementMap in="SourceGraphic" in2="mapa" scale="40" xChannelSelector="R" yChannelSelector="G" result="d2"/>
+    <feColorMatrix in="d2" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="g"/>
+    <feDisplacementMap in="SourceGraphic" in2="mapa" scale="34" xChannelSelector="R" yChannelSelector="G" result="d3"/>
+    <feColorMatrix in="d3" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="b"/>
+    <feBlend in="r" in2="g" mode="screen" result="rg"/>
+    <feBlend in="rg" in2="b" mode="screen"/>
+  </filter>
+</svg>
+
+<main>
+  <header>
+    <!-- FOTO: coloque um arquivo "foto.jpg" nesta mesma pasta.
+         Enquanto não tiver, aparecem as iniciais. -->
+    <div class="foto vidro-fosco" id="foto">
+      <img src="foto.jpg" alt="Igreja de Sertaneja" onerror="this.parentNode.classList.add('sem-foto')">
+      <span aria-hidden="true">IS</span>
+    </div>
+    <h1>Igreja de Sertaneja</h1>
+    <p class="sub vidro-fosco">Mural Digital</p>
+  </header>
+
+  <ul class="mural" id="mural"></ul>
+</main>
+
+<script>
+{
+/* =========================================================
+   LINKS DO MURAL — É SÓ EDITAR AQUI
+   ---------------------------------------------------------
+   titulo : o que aparece escrito no post-it
+   texto  : frase pequena embaixo (pode deixar "" para não ter)
+   url    : o link do Google (Forms, Drive, Agenda, etc.)
+   cor    : amarelo, branco, rosa, azul ou verde
+
+   Para ADICIONAR um post-it: copie uma linha inteira { ... },
+   cole abaixo e troque os textos. Para REMOVER: apague a linha.
+   ========================================================= */
+const LINKS = [
+  { titulo: "Agenda da semana",  texto: "cultos e encontros",   url: "https://calendar.google.com/", cor: "amarelo" },
+  { titulo: "Pedidos de oração", texto: "envie o seu pedido",   url: "https://forms.google.com/",    cor: "branco"  },
+  { titulo: "Inscrições",        texto: "eventos e retiros",    url: "https://forms.google.com/",    cor: "amarelo" },
+  { titulo: "Escalas",           texto: "ministérios do mês",   url: "https://docs.google.com/",     cor: "azul"    },
+  { titulo: "Avisos",            texto: "recados da liderança", url: "https://docs.google.com/",     cor: "rosa"    },
+  { titulo: "Fotos",             texto: "álbum dos cultos",     url: "https://photos.google.com/",   cor: "branco"  },
+  { titulo: "Localização",       texto: "como chegar",          url: "https://maps.google.com/",     cor: "verde"   },
+  { titulo: "Estudos",           texto: "materiais e PDFs",     url: "https://drive.google.com/",    cor: "amarelo" },
+];
+
+/* ---------- daqui para baixo não precisa mexer ---------- */
+// Refração real só em Chrome/Edge/Android; Safari/iPhone fica com o vidro fosco.
+if (window.chrome) document.documentElement.classList.add("refrata");
+
+const CORES = {
+  amarelo: "#fff3a3",
+  branco:  "#fffdf6",
+  rosa:    "#ffe1e7",
+  azul:    "#dcefff",
+  verde:   "#e2f6dc",
+};
+const GIROS = [-2.2, 1.6, -1, 2.4, -1.8, 1.2, -2.6, 1.9];
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const seta = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>';
+
+document.getElementById("mural").innerHTML = LINKS.map((l, i) => `
+  <li>
+    <a class="nota" href="${esc(l.url)}" target="_blank" rel="noopener"
+       style="--cor:${CORES[l.cor] || CORES.amarelo};--giro:${GIROS[i % GIROS.length]}deg">
+      <b>${esc(l.titulo)}</b>
+      ${l.texto ? `<small>${esc(l.texto)}</small>` : ""}
+      ${seta}
+    </a>
+  </li>`).join("");
+}
+</script>
+</body>
+</html>
